@@ -154,7 +154,7 @@ test('connection check authenticates without calling a tool and rejects malforme
 const fixture=path.join(__dirname,'mock-fetch.cjs');
 const entry=path.join(__dirname,'../dist/index.js');
 const env={PATH:process.env.PATH||'',GRIDINSOFT_API_KEY:'test-key'};
-test('stdio startup rejects missing and invalid credentials before advertising a connection',()=>{
+test('stdio startup rejects explicitly blank and invalid credentials before advertising a connection',()=>{
  for(const extra of [{GRIDINSOFT_API_KEY:''},{MCP_TEST_SCENARIO:'invalid-key'},{MCP_TEST_SCENARIO:'bad-auth-response'}]) {
   const result=spawnSync(process.execPath,['--require',fixture,entry],{env:{...env,...extra},encoding:'utf8',timeout:5000,input:''});
   assert.equal(result.status,1);

@@ -1,38 +1,93 @@
-# @gridinsoft/mcp-inspector
+# Gridinsoft Inspector MCP
 
-A [Model Context Protocol](https://modelcontextprotocol.io/) server for domain reputation and URL analysis, powered by [GridinSoft Inspector](https://inspector.gridinsoft.com).
+**Does this invoice link go to the company I know?** Compare a link with an expected domain before you open it. Get a note for your help desk. If you need live evidence, Gridinsoft Inspector can also check domain reputation or scan a page.
 
-## Remote MCP with browser sign-in
+## Try it without an account
 
-Add a remote server in a client that supports **Streamable HTTP and OAuth**, using:
+With Node.js 22+ and npm, run this sample. It uses reserved example domains.
 
-```text
-https://inspector.gridinsoft.com/mcp/server
+```sh
+npx -y @gridinsoft/mcp-inspector@1.2.0 --demo
 ```
 
-Choose Connect/Authenticate, sign in or create a Free Inspector account, confirm your email if needed, and review the permission screen. No Node.js installation or copied API key is needed. The connection can check domains (3 credits), scan URLs (10 credits), and read your balance (free). New Free accounts include 100 credits per month. Never paste secrets into chat.
+The invoice says `example.com`. Read the actual destination from the right.
 
-Verify the connection once with `get_balance`, then ask a concrete website-trust question. Manage or revoke access in [Connected AI assistants](https://inspector.gridinsoft.com/mcp/connections). Reconnect when your client asks you to sign in again.
+```text
+accounts.example.com.review.example.net
+                            └─ example.net is the registrable domain
+```
 
-Try asking: “Can I trust this shop?”, “Check this login link for phishing”, or “Review this download source.” For client compatibility and custom integrations, see the [technical reference](https://github.com/gridinsoft/mcp-inspector/blob/main/docs/integration.md).
+The destination differs from the expected domain. Verify the invoice through a contact you already trust before paying. This comparison alone cannot establish fraud or safety.
 
-## Local adapter requirements
+To check another link, pipe a single address to `triage`. The optional argument is the domain you know independently.
 
-- Node.js 22 or newer, with npm/npx available to your MCP host.
-- A GridinSoft Inspector API key from your [profile](https://inspector.gridinsoft.com/profile).
+```sh
+printf '%s\n' 'hxxps[:]//accounts[.]example[.]com[.]review[.]example[.]net/login' | npx -y @gridinsoft/mcp-inspector@1.2.0 triage example.com
+```
 
-Use the local adapter if your client supports command-based MCP servers. Setup recipes for individual clients are available in the [connection guide](https://inspector.gridinsoft.com/mcp#local-adapter).
+The installed tool works locally without DNS, HTTP or Inspector credits. npm may contact its registry to install the package. Strip private data before sharing a link. Your assistant can see its input and your shell may save typed commands. For sensitive links, use an installed CLI with input redirected from a private file.
 
-## Connect the local adapter
+## Use it in your AI assistant
 
-Add this entry to your client's MCP server configuration:
+Choose the connection that fits the question.
+
+| Question | Tool | Where it runs | Credits |
+| --- | --- | --- | --- |
+| Does the initial host match a domain I know? | `triage_link` | Local npm adapter only | 0 |
+| What does Inspector know about this domain? | `inspect_domain` | Inspector | 3 |
+| What does this specific page show? | `scan_url` | Inspector | 10 |
+| Is the account connected and funded? | `get_balance` | Inspector | 0 |
+
+### Local link check
+
+Add this server to a client that supports stdio. This configuration stays local even if a key is set in the environment.
 
 ```json
 {
   "mcpServers": {
     "gridinsoft": {
       "command": "npx",
-      "args": ["-y", "@gridinsoft/mcp-inspector@1.1.1"],
+      "args": ["-y", "@gridinsoft/mcp-inspector@1.2.0", "--local"]
+    }
+  }
+}
+```
+
+Restart the client and try this request.
+
+> I expected example.com. Use triage_link on hxxps[:]//accounts[.]example[.]com[.]review[.]example[.]net/login. Explain the destination and give me a note for a support ticket. Do not visit the link.
+
+`triage_link` accepts `url` and optional `expected_domain`. It returns the initial host, registrable domain if known, comparison, observations, recommended next step and `ticket_note` with defanged hostnames. It omits URL credentials, path, query and fragment. The host itself may still contain private information. Review the note before sharing it.
+
+See the [help desk examples](https://github.com/gridinsoft/mcp-inspector/blob/main/docs/help-desk.md) for invoice reviews, sign-in links and an optional domain-only follow-up.
+
+### Live reports with browser sign-in
+
+Add this remote [MCP](https://modelcontextprotocol.io/) server to a client supporting Streamable HTTP and OAuth.
+
+```text
+https://inspector.gridinsoft.com/mcp/server
+```
+
+Choose Connect or Authenticate. Sign in or create a Free Inspector account and confirm your email if needed. Review the permissions. This option needs no Node.js or copied API key. New Free accounts include 100 credits per month. Review access in [Connected AI assistants](https://inspector.gridinsoft.com/mcp/connections).
+
+For a free connection check, ask for `get_balance` once. For a live report, try one of these requests.
+
+- **3 credits** — “Check the reputation of example.com once. Summarize the available evidence, cite the Inspector report if provided and tell me what remains unknown.”
+- **10 credits** — “Scan https://example.com/login once for page-specific evidence. Explain what you found and the limits of the result.”
+
+Live tools send the requested domain or URL to Inspector. Avoid private addresses, password reset links, session identifiers and signed URLs. A page scan can visit the target. An unknown verdict means evidence is unavailable.
+
+### Live reports through the local adapter
+
+For stdio clients, remove `--local` and supply `GRIDINSOFT_API_KEY` from your [Inspector profile](https://inspector.gridinsoft.com/profile) using your client's secret settings. Never paste the key in chat or commit it to source control.
+
+```json
+{
+  "mcpServers": {
+    "gridinsoft": {
+      "command": "npx",
+      "args": ["-y", "@gridinsoft/mcp-inspector@1.2.0"],
       "env": {
         "GRIDINSOFT_API_KEY": "your_api_key_here"
       }
@@ -41,70 +96,34 @@ Add this entry to your client's MCP server configuration:
 }
 ```
 
-Use the version shown in this configuration and restart your MCP client after updating it.
+Restart the client. A configured key is verified on connection for zero credits. The local tool remains available, and a local comparison never triggers a live lookup. Without a configured key, only `triage_link` is available. If you explicitly set an empty or rejected key, startup reports a configuration error.
 
-The adapter verifies your API key on connection. This check uses zero credits.
-
-Use the configuration location and command transport supported by your MCP host. If it cannot find `npx`, supply the absolute path to your Node.js installation's `npx` executable.
-
-URL scans may take up to 90 seconds. Where your client supports it, set its tool timeout to at least **120 seconds**. After a timeout, check the Inspector dashboard before submitting the scan again; the first request may have already consumed credits.
-
-## Tools
-
-| Tool | Input | Purpose | Credits |
-| --- | --- | --- | --- |
-| `inspect_domain` | `{"domain":"example.com"}` | Available reputation score, verdict, categories, and report link | 3 |
-| `scan_url` | `{"url":"https://example.com/login"}` | Page metadata and available security signals; additional analysis depends on the plan | 10 |
-| `get_balance` | `{}` | Remaining credits and subscription status | Free |
-
-An `Unknown` verdict means no assessment is available; it does not mean the target is safe. The local adapter also supports `check_domain_safety` and `get_domain_reputation` as aliases for `inspect_domain`. Use only one domain tool per assessment; each call costs 3 credits.
+The authenticated adapter retains `check_domain_safety` and `get_domain_reputation` as aliases for `inspect_domain`. Use one name per assessment. Each call costs 3 credits.
 
 ## Prompts and resources
 
-- `check-website-safety` requires the `site` argument (a URL or domain).
-- `verify-domain-trust` requires the `domain` argument.
-- `gs://guide/threat-categories` describes the security and content categories. A content category alone does not establish malware or fraud.
+Authenticated connections support these templates and reference material.
 
-Example prompt arguments:
+- `check-website-safety` takes `site`, a URL or domain.
+- `verify-domain-trust` takes `domain`.
+- `gs://guide/threat-categories` explains security and content categories. A content category alone does not establish fraud or malware.
 
-```json
-{
-  "name": "check-website-safety",
-  "arguments": { "site": "https://example.com" }
-}
-```
+## CLI and troubleshooting
 
-## Command-line use
-
-With `GRIDINSOFT_API_KEY` set in your environment:
+With a key in the process environment, `--check` tests authentication for zero credits. `check` and `inspect` are equivalent domain checks. Use only one. `scan` submits a page.
 
 ```sh
-npx -y @gridinsoft/mcp-inspector@1.1.1 --check
-npx -y @gridinsoft/mcp-inspector@1.1.1 check example.com
-npx -y @gridinsoft/mcp-inspector@1.1.1 inspect example.com
-npx -y @gridinsoft/mcp-inspector@1.1.1 scan https://example.com/login
-npx -y @gridinsoft/mcp-inspector@1.1.1 --help
+npx -y @gridinsoft/mcp-inspector@1.2.0 --check
+npx -y @gridinsoft/mcp-inspector@1.2.0 check example.com
+npx -y @gridinsoft/mcp-inspector@1.2.0 scan https://example.com/login
 ```
 
-`--check` verifies the connection without spending credits. Tool commands print JSON and exit with a nonzero status on failure.
+- **Only the local tool appears** — Check that the host provides the key and `--local` is absent. GUI apps may have a different environment from your shell.
+- **HTTP 401** — Replace a placeholder or revoked key in your client settings. For OAuth, reconnect in the browser.
+- **Old or missing command** — Pin the version above, use the absolute path to `npx` if needed and restart the host. Verify with `npx -y @gridinsoft/mcp-inspector@1.2.0 --version`.
+- **Slow scan** — Allow at least 120 seconds for the client request. Scans can take 90 seconds. Check the dashboard before retrying a timed-out request to avoid duplicate charges.
 
-Running without arguments starts the MCP server for your client.
-
-## Troubleshooting
-
-- **`GRIDINSOFT_API_KEY is not set`:** add the key to the MCP server configuration; GUI clients may not inherit variables exported in a terminal.
-- **HTTP 401:** replace the placeholder or revoked key with your current [profile key](https://inspector.gridinsoft.com/profile), then restart the client.
-- **An older version starts:** use the complete pinned package name above. Verify with `npx -y @gridinsoft/mcp-inspector@1.1.1 --version`.
-- **Connection or scan timeout:** verify the network and client timeout settings. Do not automatically repeat a paid scan.
-
-## Plans
-
-New accounts receive 100 free API credits per month. See the [Inspector dashboard](https://inspector.gridinsoft.com/profile) for current plans and pricing.
-
-## Developer documentation
-
-- [Integration reference](https://github.com/gridinsoft/mcp-inspector/blob/main/docs/integration.md)
-- [Development and testing](https://github.com/gridinsoft/mcp-inspector/blob/main/CONTRIBUTING.md)
+See [client setup](https://inspector.gridinsoft.com/mcp), the [integration reference](https://github.com/gridinsoft/mcp-inspector/blob/main/docs/integration.md) and [development guide](https://github.com/gridinsoft/mcp-inspector/blob/main/CONTRIBUTING.md).
 
 ## License
 

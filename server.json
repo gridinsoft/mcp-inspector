@@ -1,25 +1,25 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gridinsoft/inspector",
-  "description": "Website safety and trust analysis. Verify domain reputation and detect phishing with GridinSoft.",
+  "description": "Check link destinations locally for free. Connect Inspector for domain reputation and URL reports.",
   "repository": {
     "url": "https://github.com/gridinsoft/mcp-inspector",
     "source": "github"
   },
-  "version": "1.1.1",
+  "version": "1.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@gridinsoft/mcp-inspector",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "GRIDINSOFT_API_KEY",
-          "description": "API key from inspector.gridinsoft.com/profile (100 free credits on signup)",
-          "isRequired": true,
+          "description": "Optional for local link checks. For live reports use the key from inspector.gridinsoft.com/profile.",
+          "isRequired": false,
           "isSecret": true
         }
       ]
@@ -30,5 +30,7 @@
       "type": "streamable-http",
       "url": "https://inspector.gridinsoft.com/mcp/server"
     }
-  ]
+  ],
+  "title": "Gridinsoft Inspector",
+  "websiteUrl": "https://inspector.gridinsoft.com/mcp"
 }

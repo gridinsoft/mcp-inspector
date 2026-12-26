@@ -22,7 +22,11 @@ test('stdio executable -> real HTTP -> real candidate PHP routes and controller'
  const transport=new StdioClientTransport({command:process.execPath,args:['--require',path.join(__dirname,'redirect-fetch.cjs'),path.join(__dirname,'../dist/index.js')],env:{PATH:process.env.PATH,MCP_TEST_API_ORIGIN:origin,GRIDINSOFT_API_KEY:'integration-placeholder'},stderr:'pipe'});
  const client=new Client({name:'real-backend-test',version:'1.0.0'});t.after(()=>client.close());
  await client.connect(transport);
- const tools=await client.listTools();assert.equal(tools.tools.length,5);
+ const tools=await client.listTools();assert.equal(tools.tools.length,6);
+ assert.equal(tools.tools.filter(t=>t.name==='triage_link').length,1);
+ const local=await client.callTool({name:'triage_link',arguments:{url:'https://example.com.review.example.net',expected_domain:'example.com'}});
+ assert.equal(local.structuredContent.relationship,'different');
+ assert.equal(local.structuredContent.credits_used,0);
  assert.deepEqual(tools.tools.find(t=>t.name==='get_balance').inputSchema.properties,{});
  const prompts=await client.listPrompts();assert.equal(prompts.prompts.length,2);
  for(const [name,key,value] of [
