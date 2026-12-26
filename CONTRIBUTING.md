@@ -11,6 +11,10 @@ npm pack --dry-run
 
 The tests cover MCP initialization, discovery, prompts, resources, tool aliases, authentication, errors, cancellation, timeouts, stdio framing, and CLI exit codes.
 
+The local link tests run the stdio process and CLI with network access blocked. They cover a fresh installation, explicit local mode, authenticated discovery, domain boundaries, private suffixes, redaction and the ticket note. Use `node dist/index.js --demo` after building to see the sample without a key. Never send a real customer link to a test fixture.
+
+When updating the bundled public suffix data, update the pinned `tldts` dependency and lockfile together. Rerun the comparison tests, especially shared hosting and private suffix cases. Check that the package, lockfile, server metadata and reported version agree before packaging.
+
 Maintainers with an Inspector backend checkout and its Composer dependencies can also run:
 
 ```sh

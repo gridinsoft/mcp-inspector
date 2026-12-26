@@ -12,13 +12,45 @@ The remote service exposes `inspect_domain`, `scan_url`, and `get_balance`, plus
 
 ## Local adapter
 
-The npm package uses stdio for MCP and calls the Inspector REST API over HTTPS. The documentation page at `/mcp` and the REST base path at `/mcp/v1` are not remote MCP endpoints. Use `/mcp/server` for remote MCP.
+The npm package uses stdio. The remote service uses `/mcp/server`. The guide at `/mcp` and the REST bridge at `/mcp/v1` serve different purposes.
 
-The local adapter additionally exposes `check_domain_safety` and `get_domain_reputation` as aliases for `inspect_domain`. They return the same assessment and each call costs 3 credits; calling multiple aliases does not add evidence.
+| Startup | Available capabilities | Network |
+| --- | --- | --- |
+| `--local` | `triage_link` only | None from the adapter, even with a configured key |
+| No arguments and key unset | `triage_link` only | None from the adapter |
+| No arguments and key configured | Local comparison, live tools, prompts and resources | Free key validation and HTTPS for live operations |
+| `--check` | CLI authentication check | Requires a key, always verifies it for zero credits |
 
-Configure `GRIDINSOFT_API_KEY` in the client's environment. Before opening an MCP connection, the adapter validates the key without consuming credits. A missing or rejected key fails startup and writes an explanation to stderr.
+Set `GRIDINSOFT_API_KEY` in the client's environment for live reports. An explicitly empty, invalid or rejected key fails normal startup with a message on stderr. Remove the setting to use local mode or start with `--local`. Restart after changing modes. `--demo` and `triage [expected-domain]` are standalone local commands that ignore API settings.
+
+The authenticated adapter additionally exposes `check_domain_safety` and `get_domain_reputation` as aliases for `inspect_domain`. They return the same assessment and each call costs 3 credits. Calling multiple aliases does not add evidence.
 
 Pin the package version in your client configuration. An unversioned `npx` command can select an older package installed in the current directory or an ancestor. If the host cannot find `npx`, configure its absolute executable path.
+
+### Local tool contract
+
+The local adapter implements `triage_link` itself. The remote service does not advertise this tool. Local calls never invoke the REST bridge, even in an authenticated session. Package installation and the MCP host may use the network independently.
+
+```json
+{
+  "name": "triage_link",
+  "arguments": {
+    "url": "hxxps[:]//accounts[.]example[.]com[.]review[.]example[.]net/login",
+    "expected_domain": "example.com"
+  }
+}
+```
+
+Supply one absolute HTTP(S) link of up to 8,192 UTF-16 code units. The optional expected domain must come from an independent source and contain a registrable domain. It may name a specific subdomain. Schemes, ports, IPs, credentials and bare suffixes are rejected in this field. CLI input is a single link on stdin with an optional final LF or CRLF.
+
+The parser recognizes `hxxp`, `hxxps`, `[:]` and `[.]` in the scheme or authority. It uses [WHATWG URL](https://nodejs.org/api/url.html) for the initial ASCII host and [tldts](https://github.com/remusao/tldts) with private suffixes enabled for the site boundary. Suffix data ships with the dependency. It can become stale. Treat tenants on shared hosting independently.
+
+The JSON in `content[0].text` and `structuredContent` is identical on success.
+
+- `host`, `site`, `protocol` and `expected_domain` identify the initial destination and comparison. For the sample, `site` is `example.net`. It is null for IP addresses and unrecognized or bare suffixes.
+- `relationship` is `exact`, `subdomain`, `different` or `not_supplied`. A subdomain match requires an actual label boundary and the same registrable site. The example returns `different`.
+- `observations` describe facts about the address. `recommendation` and `ticket_note` explain the next action. Hostnames in the note are defanged. Review them before sharing. Neither the note nor the structured response includes credentials, path, query or fragment.
+- `reputation` is `not_checked`, `redirects` is `not_followed`, `network_requests` and `credits_used` are zero. No DNS, ownership, page content, branding or sender verification is performed.
 
 ## Timeouts and errors
 
