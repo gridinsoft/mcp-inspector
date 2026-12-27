@@ -1,6 +1,6 @@
 # Gridinsoft Inspector MCP
 
-**Does this invoice link go to the company I know?** Compare a link with an expected domain before you open it. Get a note for your help desk. If you need live evidence, Gridinsoft Inspector can also check domain reputation or scan a page.
+**Does this invoice link go to the company I know?** Compare the initial host with an expected domain locally for free. When a short link hides the destination, [trace the redirects](#trace-a-public-link) and check every domain against Gridinsoft’s database in one authenticated call.
 
 ## Try it without an account
 
@@ -35,6 +35,7 @@ Choose the connection that fits the question.
 | --- | --- | --- | --- |
 | Does the initial host match a domain I know? | `triage_link` | Local npm adapter only | 0 |
 | What does Inspector know about this domain? | `inspect_domain` | Inspector | 3 |
+| Where does this link go, and is any stop flagged? | `trace_redirects` | Inspector | 3 total |
 | What does this specific page show? | `scan_url` | Inspector | 10 |
 | Is the account connected and funded? | `get_balance` | Inspector | 0 |
 
@@ -59,7 +60,25 @@ Restart the client and try this request.
 
 `triage_link` accepts `url` and optional `expected_domain`. It returns the initial host, registrable domain if known, comparison, observations, recommended next step and `ticket_note` with defanged hostnames. It omits URL credentials, path, query and fragment. The host itself may still contain private information. Review the note before sharing it.
 
-See the [help desk examples](https://github.com/gridinsoft/mcp-inspector/blob/main/docs/help-desk.md) for invoice reviews, sign-in links and an optional domain-only follow-up.
+See the [help desk examples](https://github.com/gridinsoft/mcp-inspector/blob/main/docs/help-desk.md) for invoice reviews, sign-in links and public redirects.
+
+### Trace a public link
+
+Connect through [browser sign-in](#live-reports-with-browser-sign-in) or the authenticated npm adapter. Inspector visits the submitted link. Only submit a public HTTP(S) URL that you want visited. Keep private links, one-time codes, tokens and credentials out of the request.
+
+> Call Gridinsoft Inspector’s trace_redirects once for https://inspector.gridinsoft.com/register (3 credits total). Show each hop, its HTTP status when known, and each domain’s reputation. Flag any risky or unknown stops. Stop after this check.
+
+The [copyable example](https://inspector.gridinsoft.com/mcp#redirects) uses a public redirect within Inspector. A link can also cross several domains. Consider this fictional result.
+
+| Hop | Host | HTTP | Gridinsoft reputation |
+| --- | --- | --- | --- |
+| 1 | `short.example.com` | 302 | Unknown |
+| 2 | `relay.example.org` | 307 | **Phishing** |
+| 3 | `shop.example.net` | 200 | Safe |
+
+The second domain is flagged for phishing. The final store’s rating applies only to that host. A missing rating leaves a gap in the evidence. The entire successful trace costs 3 credits, even with repeated hosts or no redirects.
+
+The keyed 1.2.0 adapter discovers `trace_redirects` from Inspector. Refresh the tool list or reconnect if needed. Ask for the tool by name. `--local` stays offline and the CLI `scan` command requests a separate 10-credit page scan.
 
 ### Live reports with browser sign-in
 

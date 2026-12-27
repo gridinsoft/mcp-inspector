@@ -1,5 +1,5 @@
 <?php
-// Test router: real candidate routes/controller/response classes, no .env or DB.
+// Test router: real candidate routes and response classes, in-memory SQLite only.
 $root = getenv('INSPECTOR_TEST_ROOT');
 if (!$root || !is_file($root . '/controllers/ControllerMCP.php')) {
     throw new RuntimeException('INSPECTOR_TEST_ROOT must point to the backend candidate');
@@ -27,16 +27,22 @@ $router = new class {
     }
 };
 require $root . '/routes/mcp.inc.php';
-// Only the synthetic startup credential is accepted. No environment or DB is loaded.
+require $root . '/tests/fixtures/DomainReportDatabase.php';
+require $root . '/tests/fixtures/McpRedirectTrace.php';
+App\Core\DB::$connection = new PDO('sqlite::memory:');
+// Only the synthetic credential is accepted. No production settings are loaded.
 $controller = new class extends Controllers\ControllerMCP {
     protected function newUser(): App\User
     {
-        return new class extends App\User {
-            public function __construct() {}
+        return new class(credits: 3) extends App\User {
             public function ApiKey(string $apikey): bool { return $apikey === 'integration-placeholder'; }
-            public function getId(): ?int { return 1; }
         };
     }
+    protected function redirectTrace(App\User $user): App\API\RedirectTraceAPI
+    {
+        return new Tests\Fixtures\McpRedirectTrace($user);
+    }
+    protected function logTool(App\User $user, string $name, string $result): void {}
 };
 try {
     $route = $router->items[parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)] ?? null;

@@ -20,7 +20,17 @@ Use this only after deciding you may send the public host to Inspector. The remo
 
 > Check the reputation of example.net once using inspect_domain. Do not scan a page. Write a ticket update with the verdict, supporting evidence, report link if available and any limits. If the verdict is unknown, say so explicitly.
 
-Keep domain reputation separate from the comparison with the expected destination. A favorable reputation for a different domain cannot authenticate an invoice. When necessary, request a separate `scan_url` only for a public, non-sensitive page. Each scan costs 10 credits and can contact the website.
+Keep domain reputation separate from the comparison with the expected destination. A favorable reputation for a different domain cannot authenticate an invoice.
+
+## Short link review · authenticated · 3 credits total
+
+If you are authorized to visit a public link, use one trace for the full chain. A visit can register a click. Never submit password resets, signed links or private ticket URLs.
+
+> Run trace_redirects once for https://inspector.gridinsoft.com/register. List the observed domains in order. Highlight every flagged or unknown domain, including intermediate stops. Write a short ticket note with defanged hostnames. Do not start another check.
+
+For example, a fictional ticket might read “short[.]example[.]com had no rating. The link passed through relay[.]example[.]org, flagged for phishing, before reaching shop[.]example[.]net. Verify the invoice through a trusted channel before paying.”
+
+If the question concerns page content, `scan_url` visits a public page for 10 credits. Choose the appropriate check before running it.
 
 ## Ticket checklist
 

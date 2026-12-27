@@ -56,7 +56,8 @@ async function main() {
   assert.equal(response.status, 200); assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
   assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   const page = await response.text();
-  assert.match(page, /3 credits per check/); assert.match(page, /10 credits per scan/);
+  assert.match(page, /3 credits per check/); assert.match(page, /3 credits per redirect chain/);
+  assert.match(page, /10 credits per scan/);
   const csrf = page.match(/name="csrf" value="([a-f0-9]+)"/)[1];
   const request = new URL(resume, canonical).searchParams.get('request');
   async function decision(values, originHeader = canonical) {
@@ -76,9 +77,11 @@ async function main() {
   await transport.finishAuth(callback.searchParams.get('code'));
   await client.close();
   await client.connect(new StreamableHTTPClientTransport(endpoint, { authProvider: provider, fetch: localFetch }));
-  assert.equal(client.getServerVersion().version, '1.1.0');
+  assert.equal(client.getServerVersion().version, '1.2.0');
   const tools = (await client.listTools()).tools;
-  assert.deepEqual(tools.map(t => t.name), ['inspect_domain', 'scan_url', 'get_balance']);
+  assert.deepEqual(tools.map(t => t.name), ['inspect_domain', 'scan_url', 'trace_redirects', 'get_balance']);
+  await require('./trace-fixture.cjs')(client, tools);
+  passed.push('sdk_trace_redirects_per_host_reputation');
   const balance = await client.callTool({ name: 'get_balance', arguments: {} });
   assert.equal(JSON.parse(balance.content[0].text).credits, 100);
   assert.equal(balance.isError, false);
