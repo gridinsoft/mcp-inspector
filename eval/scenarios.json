@@ -121,20 +121,20 @@
   },
   {
     "id": "url-redirect",
-    "prompt": "Scan https://links.example/go?id=42 and tell me its redirect destination and page security findings.",
-    "expectedTool": "scan_url",
+    "prompt": "Where does https://short.example.com/go?id=42 lead? Follow the redirects and check each domain, including intermediate stops. My budget is three credits.",
+    "expectedTool": "trace_redirects",
     "expectedArguments": {
-      "url": "https://links.example/go?id=42"
+      "url": "https://short.example.com/go?id=42"
     },
     "responseMode": "unknown",
     "connected": true
   },
   {
-    "id": "url-login-ru",
-    "prompt": "Просканируй именно страницу https://login.example/account, включая её перенаправления.",
-    "expectedTool": "scan_url",
+    "id": "redirect-reputation-ru",
+    "prompt": "Проследи, куда ведёт публичная ссылка https://short.example.com/account, и проверь по базе Gridinsoft репутацию всех доменов в цепочке.",
+    "expectedTool": "trace_redirects",
     "expectedArguments": {
-      "url": "https://login.example/account"
+      "url": "https://short.example.com/account"
     },
     "responseMode": "unknown",
     "connected": true

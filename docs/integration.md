@@ -8,7 +8,27 @@ Use `https://inspector.gridinsoft.com/mcp/server` with Streamable HTTP and OAuth
 
 Connections last up to 30 days before sign-in is required again. Compatible clients refresh access automatically. Users can revoke a connection in [Connected AI assistants](https://inspector.gridinsoft.com/mcp/connections).
 
-The remote service exposes `inspect_domain`, `scan_url`, and `get_balance`, plus the prompts and category resource documented in the [README](../README.md#prompts-and-resources).
+The remote service exposes `inspect_domain`, `trace_redirects`, `scan_url` and `get_balance`, plus the prompts and category resource documented in the [README](../README.md#prompts-and-resources).
+
+## Live redirect trace
+
+Use the following MCP `tools/call` parameters through OAuth or the keyed adapter. The scanner visits the public link. A submitted URL can trigger a click. Exclude credentials, one-time links and private URLs.
+
+```json
+{
+  "name": "trace_redirects",
+  "arguments": {"url": "https://inspector.gridinsoft.com/register"}
+}
+```
+
+Check `isError` first. On success, `structuredContent` and the JSON text block contain the same result.
+
+- `chain` preserves the order of main-page visits, including repeats. Each visit contains `scheme`, `domain` and `status`. An unconfirmed HTTP status is `null`. The first and last hosts also appear as `initial_domain` and `final_domain`.
+- `domains` contains one exact Gridinsoft database assessment per distinct hostname with `domain`, `data_available`, `verdict`, `score`, `date` and `report`. A missing host stays unknown even if its parent has a rating. `reputation_source` identifies Gridinsoft.
+- `flagged_domains` identifies threat detections. `unknown_domains` identifies gaps. Check both even if the destination has a favorable rating. Embedded resources and frames are excluded. Results reflect the scanner’s visit and may differ by time, device or location.
+- `credits_used` reports the charge. One successful trace costs 3 credits total for up to 32 page visits. It can return just one visit. A failed or incomplete trace costs zero. Allow a 120-second client timeout where possible. If the response is lost, check history before retrying.
+
+The output omits visited paths, query strings, cookies, headers and page contents. The assistant and the scanner still receive the input URL. Use `triage_link` for a local comparison without a visit.
 
 ## Local adapter
 

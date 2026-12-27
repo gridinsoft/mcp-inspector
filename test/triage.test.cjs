@@ -41,10 +41,12 @@ test('fresh install with no key connects locally, lists just triage_link and ref
   assert.deepEqual(result.structuredContent.observations, ['different_destination']);
   assert.match(result.structuredContent.recommendation, /independent/i);
   assert.doesNotMatch(JSON.stringify(result), /secret|hidden|private|login\?/);
-  const denied = await client.callTool({ name: 'scan_url', arguments: {url:demo.url} });
-  assert.equal(denied.isError,true);
-  assert.match(denied.content[0].text,/local/i);
-  assert.doesNotMatch(JSON.stringify(denied),/secret|hidden|private/);
+  for (const name of ['scan_url', 'trace_redirects']) {
+    const denied = await client.callTool({ name, arguments: {url:demo.url} });
+    assert.equal(denied.isError,true);
+    assert.match(denied.content[0].text,/local/i);
+    assert.doesNotMatch(JSON.stringify(denied),/secret|hidden|private/);
+  }
 });
 
 test('explicit --local ignores a configured key and API settings', async t => {

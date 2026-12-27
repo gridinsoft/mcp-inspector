@@ -6,7 +6,7 @@ const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio
 const { ListToolsRequestSchema, CallToolRequestSchema } = require('@modelcontextprotocol/sdk/types.js');
 const { stub } = require('./run.cjs');
 const input = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const server = new Server({ name: 'gridinsoft-inspector', version: '1.1.0-eval' }, {
+const server = new Server({ name: 'gridinsoft-inspector', version: '1.2.0-eval' }, {
   capabilities: { tools: {} }, instructions: input.catalog.instructions
 });
 let calls = 0;

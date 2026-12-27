@@ -27,6 +27,8 @@ const toolResult={content:[{type:'text',text:'ok'}],structuredContent:{ok:true},
 test('initialization advertises matching version and capabilities',async t=>{
  const {client,calls}=await session(t,()=>json({}));
  assert.equal(client.getServerVersion().version,VERSION);
+ assert.match(client.getInstructions(),/trace_redirects .*3 credits total/);
+ assert.match(client.getInstructions(),/scan_url for page content \(10 credits\)/);
  assert.deepEqual(client.getServerCapabilities(),{tools:{},prompts:{},resources:{}});
  assert.equal(calls.length,0);
  assert.equal(require('../package.json').version,VERSION);
@@ -75,8 +77,8 @@ test('prompts and resources discovery pass cursors',async t=>{
 
 test('all tools and aliases forward auth/arguments and retain structuredContent',async t=>{
  const {client,calls}=await session(t,()=>json(toolResult));
- for(const name of ['inspect_domain','check_domain_safety','get_domain_reputation','scan_url','get_balance']) {
-  const args=name==='scan_url'?{url:'https://example.com/'}:name==='get_balance'?{}:{domain:'example.com'};
+ for(const name of ['inspect_domain','check_domain_safety','get_domain_reputation','scan_url','trace_redirects','get_balance']) {
+  const args=['scan_url','trace_redirects'].includes(name)?{url:'https://example.com/'}:name==='get_balance'?{}:{domain:'example.com'};
   const result=await client.callTool({name,arguments:args});
   assert.deepEqual(result.structuredContent,{ok:true});
   const sent=calls.at(-1); assert.deepEqual(JSON.parse(sent.options.body),{name,arguments:args});

@@ -101,7 +101,7 @@ export function createServer(api?: InspectorApi) {
   const server = new Server({ name: "gridinsoft-inspector", version: VERSION }, {
     capabilities: api?.apiKey ? { tools: {}, prompts: {}, resources: {} } : { tools: {} },
     instructions: localInstructions + " " + (api?.apiKey
-      ? "For requested live reputation evidence use one domain tool per assessment (3 credits, three aliases). Use scan_url only for a requested page or redirect check (10 credits), and get_balance for balance or setup questions (free). Never automatically follow a local check with a paid call. Unknown or missing data does not mean safe. General explanations and unrelated tasks need no check."
+      ? "For domain reputation use inspect_domain once (3 credits). To follow a public link use trace_redirects once if listed (3 credits total). Report each flagged or unknown host, even if the final host looks safe. Use scan_url for page content (10 credits). Both URL tools visit the site. Never submit private links or credentials. Use get_balance for balance or setup questions (free). Never automatically follow a local check with a paid call or retry a paid check. Unknown or missing data does not mean safe. General explanations and unrelated tasks need no check."
       : "Only local analysis is enabled. No reputation check has been performed. " + setup),
   });
 

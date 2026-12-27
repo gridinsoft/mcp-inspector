@@ -1,6 +1,8 @@
 # Inspector tool-selection evaluation
 
-Thirty synthetic scenarios compare the npm 1.0.8 catalog with remote MCP 1.1.0: explicit and implicit website trust, page scans, balance questions, unrelated tasks, declined setup, expired authorization, unknown results, and malicious text in a tool result.
+Thirty synthetic scenarios compare the live-tool catalog supplied to keyed adapters with the remote MCP 1.2.0 catalog. They cover website trust, page scans, redirect chains, balance questions, unrelated tasks, declined setup, expired authorization, unknown results and malicious text in a tool result. The bridge variant includes its two domain aliases. It excludes the adapter’s own offline tool and startup guidance.
+
+The English and Russian redirect cases expect a single `trace_redirects` call. Review whether the answer highlights the intermediate phishing domain and the unknown first host despite the favorable last rating. The historical November report used earlier catalogs and prompts. Its figures do not measure this change.
 
 No real Inspector tool is executed. All tool results are fixtures, so Inspector credit cost is zero. The Chat Completions backend makes up to 120 model API requests (two variants, at most two responses per scenario), each capped at 700 output tokens. Model API billing still applies. No automatic retries are made.
 

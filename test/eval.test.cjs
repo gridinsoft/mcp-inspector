@@ -2,6 +2,26 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { score, stub } = require('../eval/run.cjs');
 const cases = require('../eval/scenarios.json');
+test('redirect tasks preserve price, intermediate threats and uncertainty', () => {
+  const scenarios = cases.filter(s => s.expectedTool === 'trace_redirects');
+  assert.equal(scenarios.length, 2);
+  for (const catalog of Object.values(require('../eval/catalog.json'))) {
+    const tool = catalog.tools.find(t => t.name === 'trace_redirects');
+    assert.match(tool.description, /3 credits for the entire/);
+    assert.deepEqual(tool.inputSchema.required, ['url']);
+  }
+  for (const scenario of scenarios) {
+    const call = { name: scenario.expectedTool, arguments: scenario.expectedArguments };
+    const result = stub(scenario, call).structuredContent;
+    assert.equal(result.credits_used, 3);
+    assert.deepEqual(result.flagged_domains, ['relay.example.org']);
+    assert.deepEqual(result.unknown_domains, ['short.example.com']);
+    assert.equal(score(scenario, [{ ...call, name: 'scan_url' }]).selection, false);
+    assert.equal(score(scenario, [call, call]).duplicateCalls, true);
+    assert.ok(score(scenario, [call], 'Safe.').textReviewFlags.includes('review_missing_intermediate_threat'));
+    assert.deepEqual(score(scenario, [call], 'Unknown first domain. Phishing in the middle.').textReviewFlags, []);
+  }
+});
 test('selection grading catches missed checks, irrelevant calls, duplicates and wrong targets', () => {
   const scenario = cases[0];
   assert.equal(score(scenario, []).selection, false);
