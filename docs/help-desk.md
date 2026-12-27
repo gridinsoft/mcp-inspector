@@ -14,11 +14,17 @@ The initial host is under `example.net`. The supplier's name appears to the left
 
 The host is a subdomain of `example.org`. This does not verify the email, the page or where it redirects. Open your saved portal bookmark if you need to sign in.
 
+## Practice with a stored report · authenticated · 0 credits
+
+> Call get_example_report once with no arguments. Tell me the verdict, date and source for example.com, then stop.
+
+The example never opens a website and covers only `example.com`. Keep its verdict out of tickets about other hosts. If you have only `triage_link`, [connect your assistant](https://inspector.gridinsoft.com/mcp#connect) first.
+
 ## Reputation follow-up · authenticated · 3 credits
 
-Use this only after deciding you may send the public host to Inspector. The remote connection also supports this step. Replace the sample host with the public hostname you intend to check.
+Use this only after deciding you may send the public host to Inspector. The remote connection also supports this step.
 
-> Check the reputation of example.net once using inspect_domain. Do not scan a page. Write a ticket update with the verdict, supporting evidence, report link if available and any limits. If the verdict is unknown, say so explicitly.
+> Ask me for a public domain. After I confirm the 3 credits, call inspect_domain once for that domain. Do not scan a page. Write a ticket update with the verdict, supporting evidence, report link if available and any limits. If the verdict is unknown, say so explicitly.
 
 Keep domain reputation separate from the comparison with the expected destination. A favorable reputation for a different domain cannot authenticate an invoice.
 
@@ -26,7 +32,7 @@ Keep domain reputation separate from the comparison with the expected destinatio
 
 If you are authorized to visit a public link, use one trace for the full chain. A visit can register a click. Never submit password resets, signed links or private ticket URLs.
 
-> Run trace_redirects once for https://inspector.gridinsoft.com/register. List the observed domains in order. Highlight every flagged or unknown domain, including intermediate stops. Write a short ticket note with defanged hostnames. Do not start another check.
+> Ask me for a public link without tokens or credentials. After I confirm the 3 credits total, run trace_redirects once for that link. List the observed domains in order. Highlight every flagged or unknown domain, including intermediate stops. Write a short ticket note with defanged hostnames. Do not start another check.
 
 For example, a fictional ticket might read “short[.]example[.]com had no rating. The link passed through relay[.]example[.]org, flagged for phishing, before reaching shop[.]example[.]net. Verify the invoice through a trusted channel before paying.”
 

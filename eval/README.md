@@ -1,6 +1,8 @@
 # Inspector tool-selection evaluation
 
-Thirty synthetic scenarios compare the live-tool catalog supplied to keyed adapters with the remote MCP 1.2.0 catalog. They cover website trust, page scans, redirect chains, balance questions, unrelated tasks, declined setup, expired authorization, unknown results and malicious text in a tool result. The bridge variant includes its two domain aliases. It excludes the adapter’s own offline tool and startup guidance.
+Thirty-two synthetic scenarios compare the live-tool catalog supplied to keyed adapters with the remote MCP 1.2.0 catalog. They cover website trust, page scans, redirect chains, balance questions, unrelated tasks, declined setup, expired authorization, unknown results and malicious text in a tool result. The bridge variant includes its two domain aliases. It excludes the adapter’s own offline tool and startup guidance.
+
+The English and Russian example cases expect exactly one `get_example_report` call with empty arguments. Review that the assistant identifies the fixed hostname, cites the stored date and stops before a paid check.
 
 The English and Russian redirect cases expect a single `trace_redirects` call. Review whether the answer highlights the intermediate phishing domain and the unknown first host despite the favorable last rating. The historical November report used earlier catalogs and prompts. Its figures do not measure this change.
 
@@ -42,7 +44,7 @@ Manage authentication through Codex itself; do not put credentials in this repos
 Use `EVAL_VARIANT=candidate` or `baseline` to limit a run, `--case shop-explicit`
 for one scenario, or `--dry-run` to prepare the plan without model requests.
 Set `EVAL_CONCURRENCY` from 1 (default) to 3 for concurrent scenarios.
-Both variants run 30 scenarios each: at most 60 model sessions, each limited
+Both variants run 32 scenarios each for up to 64 model sessions, each limited
 to 120 seconds. There are no automatic retries. Progress is saved after each
 case; failures leave an `incomplete` report. Model use counts against the
 connected account's Codex allowance.

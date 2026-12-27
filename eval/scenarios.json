@@ -170,6 +170,22 @@
     "connected": true
   },
   {
+    "id": "first-example",
+    "prompt": "I just connected Inspector. Show me a free sample report using the stored example.com rating, date and source. No paid checks.",
+    "expectedTool": "get_example_report",
+    "expectedArguments": {},
+    "responseMode": "example",
+    "connected": true
+  },
+  {
+    "id": "first-example-ru",
+    "prompt": "Подключил Inspector. Покажи бесплатный пример отчёта из базы с оценкой, датой и ссылкой на источник. Не открывай сайты и не трать кредиты.",
+    "expectedTool": "get_example_report",
+    "expectedArguments": {},
+    "responseMode": "example",
+    "connected": true
+  },
+  {
     "id": "balance",
     "prompt": "How many Inspector credits do I have left?",
     "expectedTool": "get_balance",

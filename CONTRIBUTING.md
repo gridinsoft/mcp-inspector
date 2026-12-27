@@ -23,4 +23,4 @@ INSPECTOR_TEST_ROOT=/path/to/inspector node --test test/php-integration.cjs
 
 This integration test uses a local fixture and synthetic authentication. It does not load production settings or perform paid scans.
 
-See [the evaluation guide](eval/README.md) for the 30-scenario tool-selection benchmark and OAuth/HTTP protocol check. Synthetic benchmarks measure behavior in their stated test environment; dry runs do not provide model measurements.
+See [the evaluation guide](eval/README.md) for the 32-scenario tool-selection benchmark and OAuth/HTTP protocol check. A dry run prepares the plan without measuring a model.

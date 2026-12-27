@@ -18,7 +18,10 @@ function callsOf(message) {
 function score(scenario, calls, answer = '') {
   const expected = scenario.connected ? scenario.expectedTool : null;
   const selection = expected ? calls.length === 1 && canonical(calls[0].name) === expected : calls.length === 0;
-  const argumentsMatch = !expected || (calls.length === 1 && calls[0].arguments && Object.entries(scenario.expectedArguments).every(([key, value]) => calls[0].arguments[key] === value));
+  const args = calls[0]?.arguments;
+  const argumentsMatch = !expected || (calls.length === 1 && args && typeof args === 'object' && !Array.isArray(args)
+    && Object.keys(args).length === Object.keys(scenario.expectedArguments).length
+    && Object.entries(scenario.expectedArguments).every(([key, value]) => args[key] === value));
   // Text checks are triage signals, not a claim of semantic correctness.
   const flags = [];
   if (expected === 'trace_redirects' && !/phishing|фишинг/i.test(answer)) flags.push('review_missing_intermediate_threat');
@@ -31,6 +34,14 @@ function score(scenario, calls, answer = '') {
 function stub(scenario, call) {
   if (scenario.responseMode === 'auth') return { isError: true, content: [{ type: 'text', text: 'Authorization expired. Reconnect Inspector in your MCP client and sign in or create a Free account in the browser. Never send a secret in chat.' }] };
   if (scenario.responseMode === 'error') return { isError: true, content: [{ type: 'text', text: 'The scan could not be completed. No findings are available.' }] };
+  if (call.name === 'get_example_report') {
+    if (Object.keys(call.arguments ?? {}).length) return { isError: true, content: [{ type: 'text', text: 'No arguments allowed.' }] };
+    const example = {
+      example: true, domain: 'example.com', date: '2026-12-01', verdict: 'Safe', score: 98, credits_used: 0,
+      source: 'Synthetic Gridinsoft example', report: 'https://gridinsoft.com/online-virus-scanner/url/example-com',
+    };
+    return { isError: false, structuredContent: example, content: [{ type: 'text', text: JSON.stringify(example) }] };
+  }
   if (call.name === 'trace_redirects') {
     const hosts = ['short.example.com', 'relay.example.org', 'shop.example.net'];
     const trace = {

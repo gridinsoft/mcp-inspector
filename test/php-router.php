@@ -29,7 +29,9 @@ $router = new class {
 require $root . '/routes/mcp.inc.php';
 require $root . '/tests/fixtures/DomainReportDatabase.php';
 require $root . '/tests/fixtures/McpRedirectTrace.php';
+require $root . '/tests/fixtures/McpExample.php';
 App\Core\DB::$connection = new PDO('sqlite::memory:');
+Tests\Fixtures\McpExample::seed();
 // Only the synthetic credential is accepted. No production settings are loaded.
 $controller = new class extends Controllers\ControllerMCP {
     protected function newUser(): App\User

@@ -34,6 +34,7 @@ Choose the connection that fits the question.
 | Question | Tool | Where it runs | Credits |
 | --- | --- | --- | --- |
 | Does the initial host match a domain I know? | `triage_link` | Local npm adapter only | 0 |
+| Can I see a sample report after connecting? | `get_example_report` | Inspector · fixed example.com record | 0 |
 | What does Inspector know about this domain? | `inspect_domain` | Inspector | 3 |
 | Where does this link go, and is any stop flagged? | `trace_redirects` | Inspector | 3 total |
 | What does this specific page show? | `scan_url` | Inspector | 10 |
@@ -66,9 +67,9 @@ See the [help desk examples](https://github.com/gridinsoft/mcp-inspector/blob/ma
 
 Connect through [browser sign-in](#live-reports-with-browser-sign-in) or the authenticated npm adapter. Inspector visits the submitted link. Only submit a public HTTP(S) URL that you want visited. Keep private links, one-time codes, tokens and credentials out of the request.
 
-> Call Gridinsoft Inspector’s trace_redirects once for https://inspector.gridinsoft.com/register (3 credits total). Show each hop, its HTTP status when known, and each domain’s reputation. Flag any risky or unknown stops. Stop after this check.
+> Ask me for a public URL without credentials or tokens. After I confirm the 3 credits total, call Gridinsoft Inspector’s trace_redirects once for that link. Show each hop, its HTTP status when known, and each domain’s reputation. Flag any risky or unknown stops. Stop after this check.
 
-The [copyable example](https://inspector.gridinsoft.com/mcp#redirects) uses a public redirect within Inspector. A link can also cross several domains. Consider this fictional result.
+The [copyable prompt](https://inspector.gridinsoft.com/mcp#redirects) asks for your public link and confirmation of the 3-credit cost. A link can cross several domains. Consider this fictional result.
 
 | Hop | Host | HTTP | Gridinsoft reputation |
 | --- | --- | --- | --- |
@@ -90,10 +91,18 @@ https://inspector.gridinsoft.com/mcp/server
 
 Choose Connect or Authenticate. Sign in or create a Free Inspector account and confirm your email if needed. Review the permissions. This option needs no Node.js or copied API key. New Free accounts include 100 credits per month. Review access in [Connected AI assistants](https://inspector.gridinsoft.com/mcp/connections).
 
-For a free connection check, ask for `get_balance` once. For a live report, try one of these requests.
+### Try a report after connecting · 0 credits
 
-- **3 credits** — “Check the reputation of example.com once. Summarize the available evidence, cite the Inspector report if provided and tell me what remains unknown.”
-- **10 credits** — “Scan https://example.com/login once for page-specific evidence. Explain what you found and the limits of the result.”
+In a connected assistant, choose the `try-inspector` prompt or [copy this request](https://inspector.gridinsoft.com/mcp#first-report).
+
+> Call Gridinsoft Inspector’s get_example_report once with no arguments. Show the stored verdict, date and source for example.com. Stop there, even if the example is unavailable. Do not run any other checks.
+
+The report comes from Gridinsoft’s database. It works at zero balance and never opens a website. It covers only `example.com`. The keyed 1.2.0 adapter discovers this tool automatically. Refresh the tool list or reconnect if the tool is missing. In `--local` mode only `triage_link` is available.
+
+Ask for `get_balance` to see your plan and credits. For a real check, choose one of these separate requests.
+
+- **3 credits** — “Ask me for a public domain. After I confirm the 3 credits, call inspect_domain once. Show the verdict, supporting evidence and any gaps.”
+- **10 credits** — “Ask me for a public URL without credentials or tokens. After I confirm the 10 credits, run scan_url once and explain the page findings.”
 
 Live tools send the requested domain or URL to Inspector. Avoid private addresses, password reset links, session identifiers and signed URLs. A page scan can visit the target. An unknown verdict means evidence is unavailable.
 
@@ -123,6 +132,7 @@ The authenticated adapter retains `check_domain_safety` and `get_domain_reputati
 
 Authenticated connections support these templates and reference material.
 
+- `try-inspector` takes no arguments and asks for one free report for `example.com`.
 - `check-website-safety` takes `site`, a URL or domain.
 - `verify-domain-trust` takes `domain`.
 - `gs://guide/threat-categories` explains security and content categories. A content category alone does not establish fraud or malware.

@@ -8,7 +8,17 @@ Use `https://inspector.gridinsoft.com/mcp/server` with Streamable HTTP and OAuth
 
 Connections last up to 30 days before sign-in is required again. Compatible clients refresh access automatically. Users can revoke a connection in [Connected AI assistants](https://inspector.gridinsoft.com/mcp/connections).
 
-The remote service exposes `inspect_domain`, `trace_redirects`, `scan_url` and `get_balance`, plus the prompts and category resource documented in the [README](../README.md#prompts-and-resources).
+The remote service exposes `inspect_domain`, `trace_redirects`, `scan_url`, `get_example_report` and `get_balance`, plus the prompts and category resource documented in the [README](../README.md#prompts-and-resources).
+
+## First connected report
+
+The OAuth server and the keyed adapter expose a no-argument prompt named `try-inspector`. For a direct call send these `tools/call` parameters.
+
+```json
+{"name":"get_example_report","arguments":{}}
+```
+
+The result contains JSON text and the same `structuredContent` with `example: true`, the fixed domain `example.com`, a stored verdict and date, a source link and `credits_used: 0`. The tool works with no credits. Extra arguments are rejected. If the example cannot be read, stop without submitting a paid check. Use `get_balance` only for plan and credit questions. A key check or a tool list alone does not produce a report.
 
 ## Live redirect trace
 
