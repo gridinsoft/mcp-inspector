@@ -69,7 +69,7 @@ Connect through [browser sign-in](#live-reports-with-browser-sign-in) or the aut
 
 > Ask me for a public URL without credentials or tokens. After I confirm the 3 credits total, call Gridinsoft Inspector’s trace_redirects once for that link. Show each hop, its HTTP status when known, and each domain’s reputation. Flag any risky or unknown stops. Stop after this check.
 
-The [copyable example](https://inspector.gridinsoft.com/mcp#redirects) uses a public redirect within Inspector. A link can also cross several domains. Consider this fictional result.
+The [copyable prompt](https://inspector.gridinsoft.com/mcp#redirects) asks for your public link and confirmation of the 3-credit cost. A link can cross several domains. Consider this fictional result.
 
 | Hop | Host | HTTP | Gridinsoft reputation |
 | --- | --- | --- | --- |
