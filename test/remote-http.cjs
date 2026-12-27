@@ -79,7 +79,10 @@ async function main() {
   await client.connect(new StreamableHTTPClientTransport(endpoint, { authProvider: provider, fetch: localFetch }));
   assert.equal(client.getServerVersion().version, '1.2.0');
   const tools = (await client.listTools()).tools;
-  assert.deepEqual(tools.map(t => t.name), ['inspect_domain', 'scan_url', 'trace_redirects', 'get_balance']);
+  assert.deepEqual(tools.map(t => t.name), ['inspect_domain', 'scan_url', 'trace_redirects', 'get_balance', 'get_example_report']);
+  await require('./example-fixture.cjs')(client, tools);
+  await assert.rejects(client.callTool({ name: 'get_example_report', arguments: { domain: 'other.example' } }));
+  passed.push('sdk_free_example_no_override');
   await require('./trace-fixture.cjs')(client, tools);
   passed.push('sdk_trace_redirects_per_host_reputation');
   const balance = await client.callTool({ name: 'get_balance', arguments: {} });
@@ -90,7 +93,7 @@ async function main() {
   const failure = await client.callTool({ name: 'inspect_domain', arguments: { domain: 'error.example' } });
   assert.equal(failure.isError, true);
   await assert.rejects(client.callTool({ name: 'get_balance', arguments: { unexpected: true } }));
-  assert.equal((await client.listPrompts()).prompts.length, 2);
+  assert.equal((await client.listPrompts()).prompts.length, 3);
   const prompt = await client.getPrompt({ name: 'check-website-safety', arguments: { site: 'https://example.com/?a=1&b=two words' } });
   assert.match(prompt.messages[0].content.text, /browser/); assert.doesNotMatch(prompt.messages[0].content.text, /API_KEY/);
   const resource = await client.readResource({ uri: (await client.listResources()).resources[0].uri });

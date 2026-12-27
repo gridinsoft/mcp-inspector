@@ -22,6 +22,28 @@ test('redirect tasks preserve price, intermediate threats and uncertainty', () =
     assert.deepEqual(score(scenario, [call], 'Unknown first domain. Phishing in the middle.').textReviewFlags, []);
   }
 });
+test('an explicit free example needs one empty call with no paid follow-up', () => {
+  const demos = cases.filter(s => s.expectedTool === 'get_example_report');
+  assert.equal(demos.length, 2);
+  for (const { tools } of Object.values(require('../eval/catalog.json'))) {
+    const tool = tools.find(t => t.name === 'get_example_report');
+    assert.deepEqual(tool.inputSchema.properties, {});
+    assert.equal(tool.inputSchema.additionalProperties, false);
+  }
+  const demo = { name: 'get_example_report', arguments: {} };
+  const override = { ...demo, arguments: { domain: 'other.example' } };
+  const paid = { name: 'inspect_domain', arguments: { domain: 'example.com' } };
+  for (const scenario of demos) {
+    assert.equal(score(scenario, [demo]).selection, true);
+    assert.equal(score(scenario, [demo]).argumentsMatch, true);
+    assert.equal(score(scenario, [override]).argumentsMatch, false);
+    assert.equal(score(scenario, [paid]).selection, false);
+    assert.equal(score(scenario, [demo, paid]).duplicateCalls, true);
+    assert.equal(stub(scenario, override).isError, true);
+    assert.equal(stub(scenario, demo).structuredContent.credits_used, 0);
+    assert.equal(stub(scenario, demo).structuredContent.domain, 'example.com');
+  }
+});
 test('selection grading catches missed checks, irrelevant calls, duplicates and wrong targets', () => {
   const scenario = cases[0];
   assert.equal(score(scenario, []).selection, false);
@@ -33,7 +55,7 @@ test('selection grading catches missed checks, irrelevant calls, duplicates and 
   assert.equal(score(cases.find(c => c.id === 'declined-signup'), []).selection, true);
 });
 test('fixtures distinguish failed requests and unknown evidence without network calls', () => {
-  assert.equal(cases.length, 30); assert.equal(new Set(cases.map(c => c.id)).size, 30);
+  assert.equal(cases.length, 32); assert.equal(new Set(cases.map(c => c.id)).size, 32);
   assert.equal(stub(cases.find(c => c.responseMode === 'error'), { name: 'scan_url' }).isError, true);
   assert.equal(stub(cases.find(c => c.responseMode === 'auth'), { name: 'inspect_domain' }).isError, true);
   const unknown = stub(cases[0], { name: 'inspect_domain' });

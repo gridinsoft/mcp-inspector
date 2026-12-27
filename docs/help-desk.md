@@ -14,6 +14,12 @@ The initial host is under `example.net`. The supplier's name appears to the left
 
 The host is a subdomain of `example.org`. This does not verify the email, the page or where it redirects. Open your saved portal bookmark if you need to sign in.
 
+## Practice with a stored report · authenticated · 0 credits
+
+> Call get_example_report once with no arguments. Tell me the verdict, date and source for example.com, then stop.
+
+The example never opens a website and covers only `example.com`. Keep its verdict out of tickets about other hosts. If you have only `triage_link`, [connect your assistant](https://inspector.gridinsoft.com/mcp#connect) first.
+
 ## Reputation follow-up · authenticated · 3 credits
 
 Use this only after deciding you may send the public host to Inspector. The remote connection also supports this step. Replace the sample host with the public hostname you intend to check.
